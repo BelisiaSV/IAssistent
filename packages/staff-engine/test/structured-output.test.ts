@@ -117,3 +117,37 @@ describe("anthropicProvider with a schema too large for structured outputs", () 
     expect(calls[2]!.output_config.format).toBeUndefined();
   });
 });
+
+describe("anthropicProvider with an answer that breaks the schema", () => {
+  it("asks the role once to repair it, with the previous answer and the errors", async () => {
+    const staff = await loadStaff(STAFF_DIR);
+    const role = staff.roles[0]!;
+    const calls: Array<{ messages: Array<{ role: string; content: unknown }> }> = [];
+    const answers = [{ antwoord: "veel te lange tekst" }, { antwoord: "kort" }];
+    const client = {
+      beta: {
+        messages: {
+          stream(params: (typeof calls)[number]) {
+            calls.push(params);
+            const answer = answers[calls.length - 1];
+            return {
+              async finalMessage() {
+                return { model: "test", stop_reason: "end_turn", usage: {}, content: [{ type: "text", text: JSON.stringify(answer) }] };
+              },
+            };
+          },
+        },
+      },
+    } as unknown as Anthropic;
+    const outputSchema = { type: "object", properties: { antwoord: { type: "string", maxLength: 10 } }, required: ["antwoord"] };
+    const result = await anthropicProvider({ client }).generate({
+      staff, role, task: "gesprek", outputSchema, system: "s", user: "vraag", context: {} as never,
+    });
+
+    expect(result.output).toEqual({ antwoord: "kort" });
+    expect(calls).toHaveLength(2);
+    const repair = calls[1]!.messages;
+    expect(repair.map((m) => m.role)).toEqual(["user", "assistant", "user"]);
+    expect(String(repair[2]!.content)).toContain("/antwoord must NOT have more than 10 characters");
+  });
+});

@@ -23,5 +23,7 @@ Afspraken die voor álle rollen gelden. Elke rol krijgt deze bestanden mee.
   `staffkamer-systeem.md` en `staffkamer-gebruiker.md` als sjablonen (taak `staffkamer` van elke rol).
 - `antwoordformaat.md` — het antwoordformaat als tekst (`{{schema}}`), voor een antwoordformaat dat te groot
   is om door de AI te laten afdwingen; de app controleert het antwoord daarna zelf tegen het schema.
+- `antwoord-herstel.md` — vraagt een rol één keer om haar antwoord te herstellen als het niet aan het
+  antwoordformaat voldoet (`{{fouten}}`, bv. een tekst die te lang is).
 - `periodisering.json` — weektypes (belasting %, km) en cycli van 4, 6 en 8 weken vanaf de eerste competitiewedstrijd.
 - `testen.json` — fysieke testen (VAMEVAL/MAS) met eenheid, grenzen en interval.

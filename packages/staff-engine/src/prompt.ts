@@ -16,6 +16,7 @@ export const TEMPLATE_PLACEHOLDERS = {
   qualitySystem: ["afspraken", "visie_afspraken", "rol", "instructies", "criteria", "voorbeeld"],
   qualityUser: ["visie", "weekinput", "kern", "voorstel"],
   outputFormat: ["schema"],
+  repair: ["fouten"],
 } as const;
 
 const PLACEHOLDER = /\{\{\s*([a-z_]+)\s*\}\}/g;

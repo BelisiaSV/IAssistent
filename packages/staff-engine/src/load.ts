@@ -170,6 +170,7 @@ function checkTemplates(shared: StaffFile[], issues: StaffIssue[]) {
       [SHARED_TEXT_FILES.qualitySystemTemplate]: TEMPLATE_PLACEHOLDERS.qualitySystem,
       [SHARED_TEXT_FILES.qualityUserTemplate]: TEMPLATE_PLACEHOLDERS.qualityUser,
       [SHARED_TEXT_FILES.outputFormatTemplate]: TEMPLATE_PLACEHOLDERS.outputFormat,
+      [SHARED_TEXT_FILES.repairTemplate]: TEMPLATE_PLACEHOLDERS.repair,
     };
     const allowed = templates[fileName];
     if (!allowed) continue;
