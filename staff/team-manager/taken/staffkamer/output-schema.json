@@ -13,8 +13,8 @@
     "bericht": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 1500,
-      "description": "Je bericht in de groepschat: kort, concreet, zoals in een echte staffvergadering."
+      "maxLength": 3000,
+      "description": "Je bericht in de groepschat: kort, concreet, zoals in een echte staffvergadering (hoogstens zo'n 150 woorden)."
     },
     "aan": {
       "description": "Tot wie je je richt: een rol-id, \"hoofdcoach\" of null (iedereen).",
