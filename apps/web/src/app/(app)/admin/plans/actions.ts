@@ -60,10 +60,13 @@ export async function setAccountPlan(formData: FormData) {
   revalidatePath("/account");
 }
 
+export type PilotState = { ok?: string; error?: string };
+
 /** Pilot settings of an account: only the pilot modules and/or the real AI. */
-export async function setAccountPilot(formData: FormData) {
+export async function setAccountPilot(_prev: PilotState, formData: FormData): Promise<PilotState> {
+  const a = messages.plans.accounts;
   const coachId = String(formData.get("coachId") ?? "");
-  if (!z.uuid().safeParse(coachId).success) return;
+  if (!z.uuid().safeParse(coachId).success) return { error: a.pilotFailed };
   await requireUser();
   const supabase = await createClient();
   const { error } = await supabase.rpc("admin_set_account_pilot", {
@@ -71,6 +74,10 @@ export async function setAccountPilot(formData: FormData) {
     p_pilot: formData.get("pilot") === "on",
     p_real_ai: formData.get("realAi") === "on",
   });
-  if (error) console.error("setAccountPilot failed", error);
+  if (error) {
+    console.error("setAccountPilot failed", error);
+    return { error: a.pilotFailed };
+  }
   revalidatePath("/admin/accounts");
+  return { ok: a.pilotSaved };
 }
