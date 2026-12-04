@@ -58,7 +58,7 @@ export async function startRun(
 ) {
   const steps = await enabledSteps(input.kind);
   if (!steps.length) throw new RunRequestError("no_steps");
-  const provider = getStaffProvider();
+  const provider = await getStaffProvider();
 
   const { data: run, error } = await supabase
     .from("staff_runs")
@@ -194,7 +194,7 @@ export async function advanceRun(
       clubExercisesForStaff(supabase, { club_id: teamRow?.club_id ?? null }, question),
     ]);
     const bank = await bankForStaff(supabase, question, club.recommendedBank);
-    const provider = getStaffProvider();
+    const provider = await getStaffProvider();
 
     await Promise.all(
       claimed.map(async ({ step, proposal }) => {

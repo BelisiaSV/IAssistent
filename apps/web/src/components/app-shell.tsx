@@ -20,6 +20,7 @@ export function AppShell({
   teams,
   clubs,
   admin,
+  pilot,
   email,
   roleNames,
   initialCollapsed,
@@ -30,6 +31,8 @@ export function AppShell({
   /** Clubs the user is a member of (club environment). */
   clubs: { id: string; name: string }[];
   admin: boolean;
+  /** Pilot account: only the pilot modules. */
+  pilot: boolean;
   email: string;
   roleNames: Record<string, string>;
   initialCollapsed: boolean;
@@ -52,14 +55,14 @@ export function AppShell({
 
   return (
     <div className={`min-h-screen transition-[padding] print:pl-0 ${collapsed ? "lg:pl-[4.5rem]" : "lg:pl-64"} ${print ? "" : "bg-[#0b1220]"}`}>
-      <Sidebar teams={teams} clubs={clubs} admin={admin} email={email} collapsed={collapsed} onToggle={toggle} />
+      <Sidebar teams={teams} clubs={clubs} admin={admin} pilot={pilot} email={email} collapsed={collapsed} onToggle={toggle} />
       <main
         className={`mx-auto max-w-[1760px] px-4 py-6 sm:px-6 sm:py-8 lg:pr-24 lg:pl-8 print:max-w-none print:p-0 ${
           print || dashboard ? "" : "app-dark min-h-screen text-slate-900"
         }`}
       >
         {!print && <EnvironmentBar teams={teams} />}
-        {!print && <SectionTabs teamId={teamId} roleNames={roleNames} />}
+        {!print && <SectionTabs teamId={teamId} roleNames={roleNames} pilot={pilot} />}
         {children}
       </main>
       <StaffDock teams={teams} roleNames={roleNames} testMode={testMode} />

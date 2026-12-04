@@ -77,7 +77,7 @@ export async function sendMessage(teamId: string, role: string, text: string): P
   const sent = [toChatMessage(asked)];
 
   try {
-    const provider = getStaffProvider();
+    const provider = await getStaffProvider();
     // Real AI: stop before the call when the daily limit is reached (the database checks it again).
     if (provider.id !== "example") {
       const { data: limit } = await supabase.rpc("staff_chat_daily_limit");

@@ -237,6 +237,8 @@ export type Database = {
           email: string;
           full_name: string | null;
           plan_id: string | null;
+          pilot: boolean;
+          real_ai: boolean;
           created_at: string;
           updated_at: string;
         };
@@ -245,6 +247,8 @@ export type Database = {
           email: string;
           full_name?: string | null;
           plan_id?: string | null;
+          pilot?: boolean;
+          real_ai?: boolean;
           created_at?: string;
           updated_at?: string;
         };
@@ -253,6 +257,8 @@ export type Database = {
           email?: string;
           full_name?: string | null;
           plan_id?: string | null;
+          pilot?: boolean;
+          real_ai?: boolean;
           created_at?: string;
           updated_at?: string;
         };
@@ -2665,7 +2671,7 @@ export type Database = {
       admin_set_team_competition: { Args: { p_team: string; p_federation_team: string; p_divisions: string[] }; Returns: undefined };
       admin_accounts: {
         Args: Record<PropertyKey, never>;
-        Returns: { id: string; email: string; full_name: string | null; plan_id: string | null }[];
+        Returns: { id: string; email: string; full_name: string | null; plan_id: string | null; pilot: boolean; real_ai: boolean }[];
       };
       admin_import_bank_exercises: { Args: { p_exercises: Json }; Returns: Json };
       admin_update_bank_exercise: {
@@ -2685,6 +2691,7 @@ export type Database = {
       admin_set_bank_media: { Args: { p_media_key: string; p_path: string }; Returns: number };
       admin_set_bank_exercise_status: { Args: { p_id: string; p_status: string }; Returns: undefined };
       admin_set_account_plan: { Args: { p_coach: string; p_plan: string | null }; Returns: undefined };
+      admin_set_account_pilot: { Args: { p_coach: string; p_pilot: boolean; p_real_ai: boolean }; Returns: undefined };
       admin_teams: {
         Args: Record<PropertyKey, never>;
         Returns: { id: string; name: string; club_name: string; head_coach_email: string; archived: boolean }[];

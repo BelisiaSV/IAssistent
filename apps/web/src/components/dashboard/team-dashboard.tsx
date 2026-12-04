@@ -56,6 +56,8 @@ export interface DashboardProps {
     spots: LineupSpot[];
     bench: { id: string; number: number | null; name: string; position: string | null; status: PlayerStatus }[];
   } | null;
+  /** Pilot account: no links to the modules outside the pilot, no lineup. */
+  pilot?: boolean;
 }
 
 /**
@@ -63,7 +65,7 @@ export interface DashboardProps {
  * microcycle on top; the squad on the pitch with the days of the microcycle,
  * the last lineup and the availability below.
  */
-export function TeamDashboard({ team, logoUrl, today, next, venue, form, microcycle, squad, lineup }: DashboardProps) {
+export function TeamDashboard({ team, logoUrl, today, next, venue, form, microcycle, squad, lineup, pilot = false }: DashboardProps) {
   const primary = team.primaryColor;
   const base = `/teams/${team.id}`;
   const todayPlan = microcycle.upcoming[0];
@@ -109,7 +111,7 @@ export function TeamDashboard({ team, logoUrl, today, next, venue, form, microcy
               title={next ? next.opponent : m.nextMatch.noneShort}
               sub={next ? [shortDate(next.date), next.home ? m.nextMatch.home : m.nextMatch.away, next.start].filter(Boolean).join(" · ") : m.nextMatch.noneHint}
               badge={next ? countdown(daysUntil(next.date, today)) : undefined}
-              href={next ? `${base}/match?datum=${next.date}` : `${base}/microcycle`}
+              href={next && !pilot ? `${base}/match?datum=${next.date}` : `${base}/microcycle`}
             >
               {venue?.address && (
                 <a
@@ -235,6 +237,7 @@ export function TeamDashboard({ team, logoUrl, today, next, venue, form, microcy
           </Panel>
 
           <div className="flex min-w-0 flex-col gap-4 xl:col-span-4">
+            {!pilot && (
             <Panel>
               <PanelHeader
                 title={m.lineup.title}
@@ -268,6 +271,7 @@ export function TeamDashboard({ team, logoUrl, today, next, venue, form, microcy
                 </div>
               )}
             </Panel>
+            )}
 
             <Panel>
               <PanelHeader title={m.availability.title} aside={<HeaderLink href={`${base}/players`}>{m.availability.open}</HeaderLink>} />

@@ -42,7 +42,7 @@ export async function checkRunQuality(
   if (!run || run.kind !== "week" || run.deleted_at || !(input.finishing ? ["generating"] : ["ready", "approved"]).includes(run.status)) {
     return { ok: false, error: "not_ready" };
   }
-  const provider = getStaffProvider();
+  const provider = await getStaffProvider();
 
   // Do not spend an AI call that the database would refuse to store.
   if (provider.id !== "example") {

@@ -77,7 +77,7 @@ export default async function WeekPage({
     : { trainings: [], matches: [], previousMatchDate: week.previous_match_date, notes: week.notes };
 
   const names = shirtNames(data.players);
-  const testMode = getStaffProvider().id === "example";
+  const testMode = (await getStaffProvider()).id === "example";
   const basePath = `/teams/${team.id}/weeks/${weekStart}`;
 
   const selectedRun = (kind: RunKind) => {
