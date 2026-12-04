@@ -5,7 +5,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
 
 import { loadStaff } from "../src/index";
-import { anthropicProvider, forStructuredOutput } from "../src/providers/anthropic";
+import { anthropicProvider, forStructuredOutput, parseEffort } from "../src/providers/anthropic";
 
 const STAFF_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../staff");
 
@@ -149,5 +149,13 @@ describe("anthropicProvider with an answer that breaks the schema", () => {
     const repair = calls[1]!.messages;
     expect(repair.map((m) => m.role)).toEqual(["user", "assistant", "user"]);
     expect(String(repair[2]!.content)).toContain("/antwoord must NOT have more than 10 characters");
+  });
+});
+
+describe("effort from configuration", () => {
+  it("accepts the known levels and ignores anything else", () => {
+    expect(parseEffort("medium")).toBe("medium");
+    expect(parseEffort(undefined)).toBeUndefined();
+    expect(parseEffort("snel")).toBeUndefined();
   });
 });

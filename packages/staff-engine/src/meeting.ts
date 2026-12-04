@@ -101,6 +101,15 @@ export function meetingTurns(staff: Staff) {
 }
 
 /**
+ * The roles whose work the meeting brings together, in order: `inbreng` of
+ * _gedeeld/staffkamer.json, else the roles of the turns before the overview.
+ */
+export function meetingContributors(staff: Staff): string[] {
+  const ids = staff.meeting.inbreng ?? staff.meeting.beurten.filter((t) => t.soort !== "overzicht").map((t) => t.rol);
+  return [...new Set(ids)].filter((id) => staff.roles.some((r) => r.id === id));
+}
+
+/**
  * One turn of a role in the staff meeting: builds the prompt from the /staff
  * templates, asks the provider and validates the output.
  */

@@ -8,7 +8,13 @@ import { StaffGenerationError, type StaffModelProvider } from "./types";
 
 export const DEFAULT_MODEL = "claude-opus-5-5";
 
-type Effort = "low" | "medium" | "high" | "xhigh" | "max";
+export const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
+export type Effort = (typeof EFFORTS)[number];
+
+/** An effort level from configuration (e.g. STAFF_AI_EFFORT), or undefined when unset or unknown. */
+export function parseEffort(value: string | undefined): Effort | undefined {
+  return (EFFORTS as readonly string[]).includes(value ?? "") ? (value as Effort) : undefined;
+}
 
 /**
  * The schema as structured outputs accepts it: without `$schema`/`$id`/`title`,

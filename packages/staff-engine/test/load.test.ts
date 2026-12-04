@@ -371,6 +371,12 @@ describe("staff meeting plan", () => {
     const issues = await validateStaff(root);
     expect(issues.map((i) => i.message).join(" ")).toMatch(/overzicht/);
   });
+
+  it("accepts a single overview turn with the roles it brings together", async () => {
+    await writeRole("test-role");
+    await write("_gedeeld/staffkamer.json", JSON.stringify({ versie: "2", inbreng: ["test-role"], beurten: [{ rol: "test-role", soort: "overzicht" }] }));
+    expect(await validateStaff(root)).toEqual([]);
+  });
 });
 
 describe("repository /staff", () => {
