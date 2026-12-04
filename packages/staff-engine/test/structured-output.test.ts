@@ -1,9 +1,11 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
 
-import { forStructuredOutput } from "../src/providers/anthropic";
+import { loadStaff } from "../src/index";
+import { anthropicProvider, forStructuredOutput } from "../src/providers/anthropic";
 
 const STAFF_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../staff");
 
@@ -60,5 +62,58 @@ describe("forStructuredOutput", () => {
       additionalProperties: false,
       required: ["score"],
     });
+  });
+});
+
+describe("anthropicProvider with a schema too large for structured outputs", () => {
+  it("asks the schema as text and parses the JSON answer", async () => {
+    const staff = await loadStaff(STAFF_DIR);
+    const role = staff.roles[0]!;
+    const calls: Array<{ output_config: Record<string, unknown>; messages: Array<{ content: string }> }> = [];
+    const answer = { antwoord: "ok" };
+    const client = {
+      beta: {
+        messages: {
+          stream(params: (typeof calls)[number]) {
+            calls.push(params);
+            return {
+              async finalMessage() {
+                if (params.output_config.format) {
+                  throw new Anthropic.BadRequestError(
+                    400,
+                    {
+                      type: "error",
+                      error: { type: "invalid_request_error", message: "The compiled grammar is too large, which would cause performance issues." },
+                    },
+                    undefined,
+                    new Headers(),
+                  );
+                }
+                return {
+                  model: "test",
+                  stop_reason: "end_turn",
+                  usage: {},
+                  content: [{ type: "text", text: "```json\n" + JSON.stringify(answer) + "\n```" }],
+                };
+              },
+            };
+          },
+        },
+      },
+    } as unknown as Anthropic;
+    const provider = anthropicProvider({ client });
+    const outputSchema = { type: "object", properties: { antwoord: { type: "string", maxLength: 10 } }, required: ["antwoord"] };
+    const request = { staff, role, task: "gesprek", outputSchema, system: "s", user: "vraag", context: {} as never };
+
+    const first = await provider.generate(request);
+    expect(first.output).toEqual(answer);
+    expect(calls).toHaveLength(2);
+    expect(calls[1]!.output_config.format).toBeUndefined();
+    expect(calls[1]!.messages[0]!.content).toContain('"maxLength": 10');
+
+    // The same schema goes straight to the text form afterwards.
+    await provider.generate(request);
+    expect(calls).toHaveLength(3);
+    expect(calls[2]!.output_config.format).toBeUndefined();
   });
 });

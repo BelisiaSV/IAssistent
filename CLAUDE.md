@@ -43,7 +43,10 @@ Video Analist**.
 - **Claude API** voor de AI-staf — **alleen server-side**, nooit in client components en
   nooit met een `NEXT_PUBLIC_`-key. Officiële SDK `@anthropic-ai/sdk` in `packages/staff-engine`
   (`anthropicProvider`), standaardmodel `claude-opus-5-5`, structured outputs volgens de
-  `output-schema.json` van de rol, `fallbacks: "default"`.
+  `output-schema.json` van de rol, `fallbacks: "default"`. Regels die structured outputs niet kent
+  (minimum, maximum, lengtes) gaan als hint mee (`transformJSONSchema` van de SDK); is een schema te groot
+  ("compiled grammar is too large", bv. de staffkamer met weekplan), dan krijgt de rol het schema als tekst
+  (`_gedeeld/antwoordformaat.md`). `validateOutput` controleert het antwoord altijd tegen het volledige schema.
 - **Testmodus (standaard):** zolang `STAFF_AI_PROVIDER=anthropic` en `ANTHROPIC_API_KEY` niet
   gezet zijn, maakt de `exampleProvider` voorstellen uit `staff/<rol>/voorbeelden/` — geen AI,
   geen kosten. Met enkel `ANTHROPIC_API_KEY` gebruiken alleen accounts met `coaches.real_ai`
