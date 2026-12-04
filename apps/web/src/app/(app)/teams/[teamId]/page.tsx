@@ -1,6 +1,7 @@
 import { weekPeriodization } from "@iassistent/staff-engine/content";
 
 import { TeamDashboard } from "@/components/dashboard/team-dashboard";
+import { accountSettings } from "@/lib/account";
 import { themeForTeam } from "@/lib/animation/team-theme";
 import { opponentKey } from "@/lib/opponents/context";
 import { PLAYER_STATUSES, type PlayerStatus } from "@/lib/players/validation";
@@ -20,7 +21,7 @@ const UPCOMING_DAYS = 5;
 
 export default async function TeamDashboardPage({ params }: { params: Promise<{ teamId: string }> }) {
   const { teamId } = await params;
-  const { team, logoUrl, canEdit } = await getTeamContext(teamId);
+  const [{ team, logoUrl, canEdit }, { pilot }] = await Promise.all([getTeamContext(teamId), accountSettings()]);
   const supabase = await createClient();
   const today = todayInBelgium();
   const weekStart = mondayOf(today);
@@ -79,6 +80,7 @@ export default async function TeamDashboardPage({ params }: { params: Promise<{ 
 
   return (
     <TeamDashboard
+      pilot={pilot}
       team={{
         id: team.id,
         name: team.name,

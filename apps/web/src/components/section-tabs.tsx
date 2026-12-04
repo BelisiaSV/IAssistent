@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
 import { messages } from "@/lib/messages";
-import { activeNav, isTabActive, tabHref } from "@/lib/navigation";
+import { activeNav, isTabActive, navItems, tabHref } from "@/lib/navigation";
 
 import { RoleAvatar, staffColor } from "./staff/role-avatar";
 
@@ -12,10 +12,10 @@ import { RoleAvatar, staffColor } from "./staff/role-avatar";
  * The parts of the current menu as tabs, each with the role that takes care
  * of it. Hidden for menus with a single part.
  */
-export function SectionTabs({ teamId, roleNames }: { teamId: string | null; roleNames: Record<string, string> }) {
+export function SectionTabs({ teamId, roleNames, pilot }: { teamId: string | null; roleNames: Record<string, string>; pilot: boolean }) {
   const pathname = usePathname();
   const search = useSearchParams();
-  const active = activeNav(pathname, search, teamId);
+  const active = activeNav(pathname, search, teamId, navItems(pilot));
   if (!active || active.item.tabs.length < 2) return null;
   const { item } = active;
 

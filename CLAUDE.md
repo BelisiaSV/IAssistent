@@ -46,7 +46,8 @@ Video Analist**.
   `output-schema.json` van de rol, `fallbacks: "default"`.
 - **Testmodus (standaard):** zolang `STAFF_AI_PROVIDER=anthropic` en `ANTHROPIC_API_KEY` niet
   gezet zijn, maakt de `exampleProvider` voorstellen uit `staff/<rol>/voorbeelden/` — geen AI,
-  geen kosten. Echte AI-runs: max. 5 per coach per dag (`staff_daily_limit()` in de database).
+  geen kosten. Met enkel `ANTHROPIC_API_KEY` gebruiken alleen accounts met `coaches.real_ai`
+  (Admin → Accounts, "Echte AI") de echte AI (`getStaffProvider()` in `lib/ai.ts`, per account). Echte AI-runs: max. 5 per coach per dag (`staff_daily_limit()` in de database).
 - pnpm workspaces, Node 22, TypeScript 6 (TS 7 wordt nog niet ondersteund door typescript-eslint).
 
 ## Taal
@@ -671,6 +672,17 @@ Regels:
   historiek. Dezelfde bouwstenen (`PeoplePanel` in `components/clubs/people-panel.tsx`, `lib/clubs/people.ts`,
   `lib/clubs/people-actions.ts`, toegang via `clubAccess`: clubbeheerder of platformadmin) staan op Admin → Clubs → club.
   `admin_import_club` (oud Excel met codes) wordt niet meer gebruikt.
+- **Pilotaccounts** (migratie `pilot_accounts`) — de platformadmin zet per account bij Admin → Accounts
+  **Pilot** (`coaches.pilot`) en/of **Echte AI** (`coaches.real_ai`) via `admin_set_account_pilot`; een coach kan
+  ze lezen maar nooit zelf wijzigen. Een pilot ziet enkel Dashboard, Mijn team (Spelers, Instellingen),
+  Planning (Microcyclus) en de Staff Room (`navItems(pilot)` in `lib/navigation.ts`), geen clubs; de staf-kolom
+  blijft. Andere pagina's sturen hem terug naar zijn team (`pilotAllows`/`pilotFallback` in `lib/pilot-paths.ts`,
+  in de proxy; de keuze staat 5 minuten in de cookie `iassistent-pilot`). Toegelaten zijn ook wat die pagina's
+  openen: de afdrukpagina's van de week, een taak, oefeningen uit het weekplan en het account. Achter de schermen
+  werkt alles verder (oefenstofbank, periodisering, competitie). Instellingen toont voor een pilot enkel
+  trainingsdagen en **Clubkleuren en logo** (`BrandingForm`, `saveTeamBranding`; voor iedereen beschikbaar:
+  naam, clubnaam, kleuren en een nieuw logo). Het dashboard linkt niet naar Volgende wedstrijd en toont geen
+  selectie; de Microcyclus geen link naar de weekpagina.
 - Nog niet gebouwd: verdere Video Analist (evaluaties, video's), volledige stafmeeting; UI voor T2-toegang,
   de clubmodule rapportage, visie delen;
   oefeningen handmatig wijzigen; videodienst.

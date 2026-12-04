@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { messages } from "@/lib/messages";
-import { activeNav, ADMIN_NAV, NAV_ITEMS, tabHref } from "@/lib/navigation";
+import { activeNav, ADMIN_NAV, navItems, tabHref } from "@/lib/navigation";
 
 import { NavIcon } from "./nav-icons";
 import { type SwitcherTeam, TeamCrest, TeamSwitcher } from "./team-switcher";
@@ -24,6 +24,7 @@ export function Sidebar({
   teams,
   clubs,
   admin,
+  pilot,
   email,
   collapsed,
   onToggle,
@@ -31,6 +32,8 @@ export function Sidebar({
   teams: SwitcherTeam[];
   clubs: { id: string; name: string }[];
   admin: boolean;
+  /** Pilot account: only the pilot modules, no clubs. */
+  pilot: boolean;
   email: string;
   /** Large screens: only the icons. */
   collapsed: boolean;
@@ -41,7 +44,8 @@ export function Sidebar({
   const [open, setOpen] = useState(false);
   const teamId = useCurrentTeam(teams);
   const current = teams.find((t) => t.id === teamId) ?? null;
-  const active = activeNav(pathname, search, teamId);
+  const items = navItems(pilot);
+  const active = activeNav(pathname, search, teamId, items);
 
   const nav = (compact: boolean) => (
     <nav className={`flex h-full flex-col gap-4 overflow-y-auto py-4 ${compact ? "items-center px-2" : "px-3"}`}>
@@ -90,7 +94,7 @@ export function Sidebar({
       )}
 
       <ul className={`space-y-1 ${compact ? "flex w-full flex-col items-center" : ""}`}>
-        {NAV_ITEMS.map((item) => {
+        {items.map((item) => {
           const href = tabHref(item.tabs[0]!, teamId);
           const isCurrent = active?.item.key === item.key;
           const cls = `flex items-center rounded-lg py-2 text-sm font-medium transition ${compact ? "justify-center px-2.5" : "gap-3 px-3"}`;
@@ -119,6 +123,7 @@ export function Sidebar({
       </ul>
 
       {/* The club environments: separate from the coach's own teams above. */}
+      {!pilot && (
       <div className={`space-y-1 border-t border-white/10 pt-3 ${compact ? "flex w-full flex-col items-center" : ""}`}>
         {!compact && clubs.length > 0 && <p className="px-3 text-[11px] font-bold tracking-wider text-slate-500 uppercase">{messages.club.nav.section}</p>}
         {clubs.map((club) => {
@@ -151,6 +156,7 @@ export function Sidebar({
           {!compact && messages.club.nav.join}
         </Link>
       </div>
+      )}
 
         </>
       )}

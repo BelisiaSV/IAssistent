@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 
 import { AppShell } from "@/components/app-shell";
 import type { SwitcherTeam } from "@/components/team-switcher";
+import { accountSettings } from "@/lib/account";
 import { isPlatformAdmin } from "@/lib/admin";
 import { getStaffProvider } from "@/lib/ai";
 import { requireUser } from "@/lib/auth";
@@ -17,10 +18,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // Whoever was invited by e-mail joins the club as soon as he is logged in.
   const { error: inviteError } = await supabase.rpc("accept_club_invitations");
   if (inviteError) console.error("accept_club_invitations failed", inviteError);
-  const [admin, clubs, { data: teams }] = await Promise.all([
+  const [admin, clubs, { data: teams }, account] = await Promise.all([
     isPlatformAdmin(supabase),
     loadMyClubs(),
     supabase.from("teams").select("id, name, club_name, club_id, logo_path, primary_color, archived_at").order("created_at", { ascending: false }),
+    accountSettings(),
   ]);
 
   const logoPaths = (teams ?? []).flatMap((t) => (t.logo_path ? [t.logo_path] : []));
@@ -46,10 +48,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       teams={switcherTeams}
       clubs={clubs.map((c) => ({ id: c.id, name: c.name }))}
       admin={admin}
+      pilot={account.pilot}
       email={user.email ?? ""}
       roleNames={Object.fromEntries(staff.roles.map((r) => [r.id, r.meta.naam]))}
       initialCollapsed={collapsed}
-      testMode={getStaffProvider().id === "example"}
+      testMode={(await getStaffProvider()).id === "example"}
     >
       {children}
     </AppShell>

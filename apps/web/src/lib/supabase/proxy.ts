@@ -3,8 +3,13 @@ import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 
 import { getEnv } from "@/lib/env";
+import { pilotAllows, pilotFallback } from "@/lib/pilot-paths";
 
 const PUBLIC_PATHS = ["/login", "/signup", "/auth"];
+
+/** Caches for a few minutes whether the account is a pilot ("<user id>:1" or ":0"). */
+const PILOT_COOKIE = "iassistent-pilot";
+const PILOT_COOKIE_SECONDS = 300;
 
 function isPublic(pathname: string) {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
@@ -52,6 +57,39 @@ export async function updateSession(request: NextRequest) {
     url.pathname = "/teams";
     url.search = "";
     return NextResponse.redirect(url);
+  }
+
+  // A pilot account only opens the pilot modules (UI only: RLS still guards the data).
+  const sub = data?.claims?.sub;
+  if (sub && !isPublic(pathname) && !pilotAllows(pathname)) {
+    const cached = request.cookies.get(PILOT_COOKIE)?.value;
+    let pilot: boolean;
+    let fresh: string | null = null;
+    if (cached?.startsWith(`${sub}:`)) {
+      pilot = cached.endsWith(":1");
+    } else {
+      const { data: row } = await supabase.from("coaches").select("pilot").eq("id", sub).maybeSingle();
+      pilot = row?.pilot ?? false;
+      fresh = `${sub}:${pilot ? 1 : 0}`;
+    }
+    if (pilot) {
+      const url = request.nextUrl.clone();
+      url.pathname = pilotFallback(pathname);
+      url.search = "";
+      const redirect = NextResponse.redirect(url);
+      // Keep the refreshed session cookies.
+      for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+      response = redirect;
+    }
+    if (fresh) {
+      response.cookies.set(PILOT_COOKIE, fresh, {
+        path: "/",
+        maxAge: PILOT_COOKIE_SECONDS,
+        httpOnly: true,
+        sameSite: "lax",
+        secure: request.nextUrl.protocol === "https:",
+      });
+    }
   }
 
   return response;

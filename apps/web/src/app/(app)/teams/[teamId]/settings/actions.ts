@@ -1,5 +1,6 @@
 "use server";
 
+import { type TablesUpdate, TEAM_LOGOS_BUCKET } from "@iassistent/db";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -8,6 +9,7 @@ import { messages } from "@/lib/messages";
 import { animationSettingsSchema, compactSettings } from "@/lib/animation/team-theme";
 import { formationCatalog } from "@/lib/staff";
 import { AGE_CATEGORIES } from "@/lib/teams/age-categories";
+import { checkLogo, teamInputSchema } from "@/lib/teams/validation";
 import { createClient } from "@/lib/supabase/server";
 import { addDays, isIsoDate, mondayOf, todayInBelgium } from "@/lib/weeks/dates";
 import { trainingScheduleSchema, type WeekTraining } from "@/lib/weeks/validation";
@@ -218,4 +220,55 @@ export async function saveCardRules(teamId: string, _prev: FormState, formData: 
   }
   revalidatePath(`/teams/${teamId}/settings`);
   return { success: c.saved };
+}
+
+const brandingSchema = teamInputSchema.pick({ name: true, clubName: true, primaryColor: true, secondaryColor: true });
+
+/** Club name, team name, colours and (optionally) a new logo of the team. */
+export async function saveTeamBranding(
+  teamId: string,
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  if (!uuid.safeParse(teamId).success) return { error: s.branding.failed };
+  const parsed = brandingSchema.safeParse({
+    name: formData.get("name") ?? "",
+    clubName: formData.get("clubName") ?? "",
+    primaryColor: formData.get("primaryColor") ?? "",
+    secondaryColor: formData.get("secondaryColor") ?? "",
+  });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? s.branding.failed };
+  const logo = formData.get("logo");
+  const logoFile = logo instanceof File ? logo : null;
+  const logoBytes = logoFile && logoFile.size > 0 ? new Uint8Array(await logoFile.arrayBuffer()) : null;
+  const logoCheck = checkLogo(logoFile?.size ?? 0, logoBytes?.subarray(0, 16) ?? new Uint8Array());
+  if (!logoCheck.ok) return { error: logoCheck.error };
+
+  await requireUser();
+  const supabase = await createClient();
+  const input = parsed.data;
+  const update: TablesUpdate<"teams"> = {
+    name: input.name,
+    club_name: input.clubName,
+    primary_color: input.primaryColor,
+    secondary_color: input.secondaryColor,
+  };
+  if (logoCheck.kind && logoBytes) {
+    const path = `${teamId}/logo.${logoCheck.kind.extension}`;
+    const upload = await supabase.storage
+      .from(TEAM_LOGOS_BUCKET)
+      .upload(path, logoBytes, { contentType: logoCheck.kind.mimeType, upsert: true });
+    if (upload.error) {
+      console.error("saveTeamBranding: logo upload failed", upload.error);
+      return { error: s.branding.logoFailed };
+    }
+    update.logo_path = path;
+  }
+  const { data, error } = await supabase.from("teams").update(update).eq("id", teamId).select("id");
+  if (error || !data?.length) {
+    console.error("saveTeamBranding failed", error);
+    return { error: s.branding.failed };
+  }
+  revalidatePath("/", "layout");
+  return { success: s.branding.saved };
 }

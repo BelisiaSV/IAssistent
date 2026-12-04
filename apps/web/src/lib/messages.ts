@@ -782,6 +782,13 @@ export const messages = {
       save: "Koppelen",
       saved: "Plan gekoppeld.",
       failed: "Het plan kon niet gekoppeld worden.",
+      pilot: "Pilot",
+      pilotHint: "Enkel Dashboard, Mijn team (spelers, trainingsdagen, kleuren en logo), Planning (Microcyclus) en de Staff Room.",
+      realAi: "Echte AI",
+      realAiHint: "De staf gebruikt de echte AI voor dit account, ook als het platform in testmodus staat (daglimieten blijven gelden).",
+      savePilot: "Bewaar",
+      pilotBadge: "Pilot",
+      realAiBadge: "Echte AI",
     },
     account: {
       title: "Mijn abonnement",
@@ -1684,6 +1691,17 @@ export const messages = {
       "De seizoensplanning en de periodisering staan nu bij de Physical Coach.",
     intro: (team: string) =>
       `Vaste instellingen van ${team}. Elke nieuwe week neemt de trainingsdagen over; de periodisering bepaalt het weektype voor je staf.`,
+    branding: {
+      title: "Clubkleuren en logo",
+      hint: "De naam, de kleuren en het logo van je team: je ziet ze in de zijbalk, op het dashboard, de trainingsbladen en het weekoverzicht voor je spelers.",
+      currentLogo: "Huidig logo",
+      noLogo: "Nog geen logo.",
+      newLogo: "Nieuw logo (optioneel)",
+      submit: "Opslaan",
+      saved: "Naam, kleuren en logo opgeslagen.",
+      failed: "Opslaan lukte niet. Probeer het opnieuw.",
+      logoFailed: "Het logo kon niet opgeladen worden. Probeer het opnieuw.",
+    },
     venue: {
       title: "Team",
       hint: "Je thuisterrein (het dashboard toont het bij thuiswedstrijden; bij uitwedstrijden het adres uit de fiche van de tegenstander) en de formatie van het veld op het dashboard.",
