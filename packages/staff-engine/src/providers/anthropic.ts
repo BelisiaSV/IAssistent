@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { transformJSONSchema } from "@anthropic-ai/sdk/lib/transform-json-schema";
 
 import { StaffGenerationError, type StaffModelProvider } from "./types";
 
@@ -6,10 +7,16 @@ export const DEFAULT_MODEL = "claude-opus-5-5";
 
 type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 
-/** JSON Schema keys that structured outputs does not need. */
-function forStructuredOutput(schema: Record<string, unknown>) {
+/**
+ * The schema as structured outputs accepts it: without `$schema`/`$id`/`title`,
+ * and with the constraints the API does not support (minimum, maximum,
+ * minLength, maxLength, most array limits, unknown formats) moved into the
+ * description by the SDK. The full schema is still enforced afterwards by
+ * `validateOutput`.
+ */
+export function forStructuredOutput(schema: Record<string, unknown>): Record<string, unknown> {
   const { $schema: _schema, $id: _id, title: _title, ...rest } = schema;
-  return rest;
+  return transformJSONSchema(rest);
 }
 
 /**
