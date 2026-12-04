@@ -130,6 +130,7 @@ beforeEach(async () => {
   await write("_gedeeld/samenwerking-gebruiker.md", "{{taak}}\n");
   await write("_gedeeld/staffkamer-systeem.md", "{{rol}}\n");
   await write("_gedeeld/staffkamer-gebruiker.md", "{{opdracht}}\n");
+  await write("_gedeeld/antwoordformaat.md", "{{schema}}\n");
   await write(
     "_gedeeld/staffkamer.json",
     JSON.stringify({ versie: "1", beurten: [{ rol: "test-role", soort: "bijdrage" }, { rol: "test-role", soort: "overzicht" }] }),
@@ -168,6 +169,7 @@ describe("loadStaff", () => {
 
     expect(staff.shared.map((f) => f.path)).toEqual([
       "_gedeeld/afspraken.md",
+      "_gedeeld/antwoordformaat.md",
       "_gedeeld/clubdna.json",
       "_gedeeld/evaluatie.json",
       "_gedeeld/formaties.json",
