@@ -12,6 +12,10 @@ import { SIDEBAR_COOKIE } from "@/lib/sidebar";
 import { staff } from "@/lib/staff";
 import { createClient } from "@/lib/supabase/server";
 
+// The AI staff answers from server actions on every page (Staff Room, staff dock,
+// tasks): with the real AI one turn can take a few minutes.
+export const maxDuration = 300;
+
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const supabase = await createClient();
