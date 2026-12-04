@@ -145,7 +145,7 @@ export async function advanceMeeting(meetingId: string): Promise<MeetingResult> 
           .eq("id", turn.id);
         status = "ready";
       } catch (err) {
-        console.error("advanceMeeting: turn failed", err instanceof StaffGenerationError ? err.code : err);
+        console.error("advanceMeeting: turn failed", err instanceof StaffGenerationError ? `${err.code}: ${err.message} ${err.details.slice(0, 5).join("; ")}` : err);
         await supabase.from("staff_meeting_turns").update({ status: "failed" }).eq("id", turn.id);
       }
       turns = turns.map((t) => (t.id === turn.id ? { ...t, status } : t));

@@ -124,7 +124,7 @@ export async function sendMessage(teamId: string, role: string, text: string): P
     }
     return { messages: [...sent, toChatMessage(answer)] };
   } catch (err) {
-    console.error("sendMessage: role did not answer", err instanceof StaffGenerationError ? err.code : err);
+    console.error("sendMessage: role did not answer", err instanceof StaffGenerationError ? `${err.code}: ${err.message} ${err.details.slice(0, 5).join("; ")}` : err);
     return { messages: sent, error: e.answer };
   }
 }
