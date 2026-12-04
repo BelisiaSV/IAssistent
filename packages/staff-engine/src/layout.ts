@@ -54,6 +54,7 @@ export const SHARED_TEXT_FILES = {
   qualitySystemTemplate: "kwaliteit-systeem.md",
   qualityUserTemplate: "kwaliteit-gebruiker.md",
   outputFormatTemplate: "antwoordformaat.md",
+  repairTemplate: "antwoord-herstel.md",
 } as const;
 
 /** The conversation with a role (Staff Room): task taken/gesprek of every role. */

@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { transformJSONSchema } from "@anthropic-ai/sdk/lib/transform-json-schema";
 
 import { SHARED_TEXT_FILES } from "../layout";
+import { validateOutput } from "../output";
 import { renderTemplate, sharedText } from "../prompt";
 import { StaffGenerationError, type StaffModelProvider } from "./types";
 
@@ -46,6 +47,33 @@ export function extractJson(text: string): unknown {
   }
 }
 
+async function call(send: () => Promise<Anthropic.Beta.BetaMessage>): Promise<Anthropic.Beta.BetaMessage> {
+  try {
+    return await send();
+  } catch (error) {
+    if (error instanceof Anthropic.APIError) {
+      throw new StaffGenerationError("provider_error", `Anthropic API ${error.status ?? ""}: ${error.message}`);
+    }
+    throw error;
+  }
+}
+
+/** The JSON answer of a message, or a StaffGenerationError. */
+function readAnswer(message: Anthropic.Beta.BetaMessage, constrained: boolean): unknown {
+  if (message.stop_reason === "refusal") {
+    throw new StaffGenerationError("refusal", "the model declined the request");
+  }
+  if (message.stop_reason === "max_tokens") {
+    throw new StaffGenerationError("max_tokens", "the answer was cut off (max_tokens)");
+  }
+  const text = message.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
+  try {
+    return constrained ? JSON.parse(text) : extractJson(text);
+  } catch {
+    throw new StaffGenerationError("invalid_output", "the answer is not valid JSON");
+  }
+}
+
 /** Schemas the API refused as too large in this process: ask them as text right away. */
 const tooLargeForGrammar = new WeakSet<object>();
 
@@ -66,13 +94,12 @@ export function anthropicProvider(options: {
   return {
     id: "anthropic",
     async generate({ staff, outputSchema, system, user }) {
-      const request = (constrained: boolean) => {
-        const content = constrained
-          ? user
-          : `${user}\n\n${renderTemplate(sharedText(staff, SHARED_TEXT_FILES.outputFormatTemplate), {
-              schema: JSON.stringify(withoutMeta(outputSchema), null, 2),
-            })}`;
-        return client.beta.messages
+      const format = () =>
+        renderTemplate(sharedText(staff, SHARED_TEXT_FILES.outputFormatTemplate), {
+          schema: JSON.stringify(withoutMeta(outputSchema), null, 2),
+        });
+      const send = (constrained: boolean, messages: Anthropic.Beta.BetaMessageParam[]) =>
+        client.beta.messages
           .stream({
             model,
             max_tokens: options.maxTokens ?? 64000,
@@ -83,45 +110,47 @@ export function anthropicProvider(options: {
               ...(constrained ? { format: { type: "json_schema", schema: forStructuredOutput(outputSchema) } } : {}),
             },
             system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
-            messages: [{ role: "user", content }],
+            messages,
           })
           .finalMessage();
-      };
 
-      let message: Anthropic.Beta.BetaMessage;
       let constrained = !tooLargeForGrammar.has(outputSchema);
-      try {
+      const first = (): Anthropic.Beta.BetaMessageParam => ({
+        role: "user",
+        content: constrained ? user : `${user}\n\n${format()}`,
+      });
+      let messages = [first()];
+      let message = await call(async () => {
         try {
-          message = await request(constrained);
+          return await send(constrained, messages);
         } catch (error) {
           if (!constrained || !grammarTooLarge(error)) throw error;
           tooLargeForGrammar.add(outputSchema);
           constrained = false;
-          message = await request(false);
+          messages = [first()];
+          return send(false, messages);
         }
-      } catch (error) {
-        if (error instanceof Anthropic.APIError) {
-          throw new StaffGenerationError("provider_error", `Anthropic API ${error.status ?? ""}: ${error.message}`);
-        }
-        throw error;
+      });
+      let output = readAnswer(message, constrained);
+
+      // Structured outputs does not enforce every rule (lengths, limits), and the
+      // text form enforces none: give the role one chance to repair its answer.
+      const validation = validateOutput(outputSchema, output);
+      if (!validation.ok) {
+        messages = [
+          ...messages,
+          { role: "assistant", content: message.content as unknown as Anthropic.Beta.BetaContentBlockParam[] },
+          {
+            role: "user",
+            content: renderTemplate(sharedText(staff, SHARED_TEXT_FILES.repairTemplate), {
+              fouten: validation.errors.slice(0, 10).map((e) => `- ${e}`).join("\n"),
+            }),
+          },
+        ];
+        message = await call(() => send(constrained, messages));
+        output = readAnswer(message, constrained);
       }
 
-      if (message.stop_reason === "refusal") {
-        throw new StaffGenerationError("refusal", "the model declined the request");
-      }
-      if (message.stop_reason === "max_tokens") {
-        throw new StaffGenerationError("max_tokens", "the answer was cut off (max_tokens)");
-      }
-
-      const text = message.content
-        .flatMap((block) => (block.type === "text" ? [block.text] : []))
-        .join("");
-      let output: unknown;
-      try {
-        output = constrained ? JSON.parse(text) : extractJson(text);
-      } catch {
-        throw new StaffGenerationError("invalid_output", "the answer is not valid JSON");
-      }
       return {
         output,
         provider: "anthropic",
