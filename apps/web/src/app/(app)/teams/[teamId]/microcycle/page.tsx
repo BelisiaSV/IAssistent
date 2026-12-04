@@ -3,6 +3,7 @@ import Link from "next/link";
 import { EmptyState } from "@/components/card";
 import { WeekDocumentView } from "@/components/proposals/week-document-view";
 import { POSTER_HEIGHT, POSTER_WIDTH, WeekPoster } from "@/components/proposals/week-poster";
+import { accountSettings } from "@/lib/account";
 import { messages } from "@/lib/messages";
 import { opponentNames } from "@/lib/opponents/context";
 import { weekOverview } from "@/lib/proposals/overview";
@@ -28,7 +29,7 @@ export default async function MicrocyclePage({
   const [{ teamId }, { week }] = await Promise.all([params, searchParams]);
   const thisWeek = mondayOf(todayInBelgium());
   const weekStart = week && isIsoDate(week) && isoWeekday(week) === 1 ? week : thisWeek;
-  const { team, logoUrl, data, document } = await findWeekDocument(teamId, weekStart);
+  const [{ team, logoUrl, data, document }, { pilot }] = await Promise.all([findWeekDocument(teamId, weekStart), accountSettings()]);
   const base = `/teams/${team.id}`;
   const link = "rounded-md bg-white px-3 py-1.5 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50";
 
@@ -66,9 +67,11 @@ export default async function MicrocyclePage({
             <Link href={`${base}/weeks/${weekStart}/print?week=${document.run.version}`} className={link}>
               {m.print}
             </Link>
-            <Link href={`${base}/weeks/${weekStart}`} className={link}>
-              {m.details}
-            </Link>
+            {!pilot && (
+              <Link href={`${base}/weeks/${weekStart}`} className={link}>
+                {m.details}
+              </Link>
+            )}
           </div>
 
           {document.doc.ac && (

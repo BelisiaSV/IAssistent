@@ -39,7 +39,7 @@ async function loadMeeting(supabase: Supabase, meetingId: string): Promise<Meeti
 
 /** Inserts the turns of a version (all pending), in the order of _gedeeld/staffkamer.json. */
 async function insertTurns(supabase: Supabase, meeting: { id: string; team_id: string }, version: number) {
-  const provider = getStaffProvider();
+  const provider = await getStaffProvider();
   return (
     await supabase.from("staff_meeting_turns").insert(
       meetingTurns(staff).map((turn) => ({
@@ -137,7 +137,7 @@ export async function advanceMeeting(meetingId: string): Promise<MeetingResult> 
             ),
             feedback: previous && feedback ? { vorig_overzicht: previous, feedback: anonymous(feedback) } : null,
           },
-          getStaffProvider(),
+          await getStaffProvider(),
         );
         await supabase
           .from("staff_meeting_turns")

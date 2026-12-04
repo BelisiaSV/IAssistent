@@ -7,13 +7,19 @@ import {
   type StaffModelProvider,
 } from "@iassistent/staff-engine";
 
+import { accountSettings } from "@/lib/account";
+import { chooseStaffProvider } from "@/lib/ai-choice";
+
 /**
- * Which model the AI staff uses. Default: test mode (no AI, content from
- * /staff/*\/voorbeelden). The real AI only runs when STAFF_AI_PROVIDER=anthropic
- * and ANTHROPIC_API_KEY are set (server-side only, never NEXT_PUBLIC_).
+ * Which model the AI staff uses for the signed-in account. Default: test mode
+ * (no AI, content from /staff/*\/voorbeelden). The real AI runs when
+ * ANTHROPIC_API_KEY is set (server-side only, never NEXT_PUBLIC_) and either
+ * STAFF_AI_PROVIDER=anthropic (the whole platform) or a platform admin turned
+ * on the real AI for this account (`coaches.real_ai`, e.g. a pilot).
  */
-export function getStaffProvider(): StaffModelProvider {
-  if (process.env.STAFF_AI_PROVIDER === "anthropic" && process.env.ANTHROPIC_API_KEY) {
+export async function getStaffProvider(): Promise<StaffModelProvider> {
+  const { realAi } = await accountSettings();
+  if (chooseStaffProvider({ STAFF_AI_PROVIDER: process.env.STAFF_AI_PROVIDER, ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY }, realAi) === "anthropic") {
     return anthropicProvider({ model: process.env.STAFF_AI_MODEL || DEFAULT_MODEL });
   }
   return exampleProvider;

@@ -47,7 +47,7 @@ function refresh(task: { teamId: string; id: string }) {
 
 /** Inserts the steps of a version of a task (all pending). */
 async function insertSteps(supabase: Supabase, task: { id: string; team_id: string; owner_role: string; roles: string[] }, version: number) {
-  const provider = getStaffProvider();
+  const provider = await getStaffProvider();
   const { error } = await supabase.from("staff_task_steps").insert(
     plannedSteps(task.owner_role, task.roles).map((step) => ({
       task_id: task.id,
@@ -194,7 +194,7 @@ async function runStep(
           }),
         feedback: previous && task.feedback ? { vorige_versie: previous, feedback: anonymous(task.feedback) } : null,
       },
-      getStaffProvider(),
+      await getStaffProvider(),
     );
     await supabase
       .from("staff_task_steps")

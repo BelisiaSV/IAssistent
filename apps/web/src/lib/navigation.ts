@@ -89,6 +89,27 @@ export const NAV_ITEMS: NavItem[] = [
   },
 ];
 
+/**
+ * A pilot account (`coaches.pilot`, set by a platform admin) sees only these
+ * menus, with only these tabs (null = all tabs of the menu).
+ */
+const PILOT_MENUS: Record<string, string[] | null> = {
+  dashboard: null,
+  team: ["/players", "/settings"],
+  planning: ["/microcycle"],
+  "staff-room": null,
+};
+
+/** The menus in the side bar: all of them, or only the pilot modules. */
+export function navItems(pilot: boolean): NavItem[] {
+  if (!pilot) return NAV_ITEMS;
+  return NAV_ITEMS.flatMap((item) => {
+    if (!(item.key in PILOT_MENUS)) return [];
+    const keep = PILOT_MENUS[item.key];
+    return [keep ? { ...item, tabs: item.tabs.filter((t) => t.teamPath != null && keep.includes(t.teamPath)) } : item];
+  });
+}
+
 /** The href of a tab for a team, or null when it cannot open (not built yet, or no team). */
 export function tabHref(tab: NavTab, teamId: string | null): string | null {
   if (tab.href) return tab.href;
@@ -125,8 +146,8 @@ export const WEEK_PAGE_MENUS: Record<string, { item: string; teamPath: string }>
 };
 
 /** The menu and tab of the current page, if any. */
-export function activeNav(pathname: string, search: URLSearchParams, teamId: string | null) {
-  for (const item of NAV_ITEMS) {
+export function activeNav(pathname: string, search: URLSearchParams, teamId: string | null, items: NavItem[] = NAV_ITEMS) {
+  for (const item of items) {
     for (const tab of item.tabs) {
       const href = tabHref(tab, teamId);
       if (href && isTabActive(tab, href, pathname, search, item.tabs)) return { item, tab };
@@ -136,7 +157,8 @@ export function activeNav(pathname: string, search: URLSearchParams, teamId: str
   // (Volgende wedstrijd, Belasting); otherwise it belongs to Planning.
   if (teamId && pathname.startsWith(`/teams/${teamId}/weeks`)) {
     const from = WEEK_PAGE_MENUS[search.get("menu") ?? ""] ?? WEEK_PAGE_MENUS.planning!;
-    const item = NAV_ITEMS.find((i) => i.key === from.item)!;
+    const item = items.find((i) => i.key === from.item) ?? items.find((i) => i.key === "planning");
+    if (!item) return null;
     return { item, tab: item.tabs.find((t) => t.teamPath === from.teamPath) ?? item.tabs[0]! };
   }
   return null;

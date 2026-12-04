@@ -54,7 +54,7 @@ export default async function StaffRoomPage({
       names={Object.fromEntries((players ?? []).flatMap((p) => (p.shirt_number === null ? [] : [[p.shirt_number, `${p.first_name} ${p.last_name}`]])))}
       initialConsult={rol && isStaffRoomRole(rol) && roles.includes(rol) ? rol : null}
       canWrite={canEdit}
-      testMode={getStaffProvider().id === "example"}
+      testMode={(await getStaffProvider()).id === "example"}
     />
   );
 }
