@@ -202,7 +202,7 @@ async function runStep(
       .eq("id", step.id);
     return "ready";
   } catch (err) {
-    console.error("advanceTask: step failed", err instanceof StaffGenerationError ? err.code : err);
+    console.error("advanceTask: step failed", err instanceof StaffGenerationError ? `${err.code}: ${err.message} ${err.details.slice(0, 5).join("; ")}` : err);
     await supabase.from("staff_task_steps").update({ status: "failed" }).eq("id", step.id);
     return "failed";
   }
