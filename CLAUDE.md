@@ -378,10 +378,10 @@ Regels:
 - **Staffkamer (groepschat)** — de **Staff Room** (`/teams/[id]/staff-room?opdracht=&rol=`) is één groepschat:
   de hoofdcoach typt één opdracht (`staff_meetings`), de rollen spreken om beurten in de volgorde van
   `staff/_gedeeld/staffkamer.json` (soorten `opening`, `bijdrage`, `reactie`, `overzicht`; `meetingTurns`)
-  en reageren op elkaar (`aan`); de laatste beurt maakt het **gezamenlijke overzicht**. Om de kosten laag te
-  houden staat er nu **één beurt** in: de AI Staff Coordinator maakt meteen het overzicht en brengt de inbreng
-  van de rollen in `inbreng` samen (`meetingContributors`, getoond in de lichtstroom); elke beurt is een AI-vraag (`{ titel,
-  samenvatting, onderdelen[{titel, inhoud, rol}], aandachtspunten }`). Elke rol heeft de taak `staffkamer`
+  en reageren op elkaar (`aan`); de laatste beurt maakt het **gezamenlijke overzicht** (`{ titel,
+  samenvatting, onderdelen[{titel, inhoud, rol}], aandachtspunten }`). Om de kosten laag te houden staat er nu
+  **één beurt** in: de AI Staff Coordinator maakt meteen het overzicht en brengt de inbreng van de rollen in
+  `inbreng` samen (`meetingContributors`, getoond in de lichtstroom); elke beurt is een AI-vraag. Elke rol heeft de taak `staffkamer`
   (`runMeetingTurn`, voorbeelden per soort, bv. `reactie.json`). Beurten in `staff_meeting_turns` (per
   `version`), één per request (`advanceMeeting`, geclaimd; `useMeetingRunner` laat een rol minstens
   1,3 s "typen"). Goedkeuren, of gewoon terugschrijven in de chat (`adjustMeeting`,
