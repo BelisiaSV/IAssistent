@@ -21,5 +21,7 @@ Afspraken die voor álle rollen gelden. Elke rol krijgt deze bestanden mee.
   eindvoorstel van de rol die de taak voorstelde).
 - `staffkamer.json` — de volgorde waarin de rollen spreken in de Staff Room (groepschat), met
   `staffkamer-systeem.md` en `staffkamer-gebruiker.md` als sjablonen (taak `staffkamer` van elke rol).
+- `antwoordformaat.md` — het antwoordformaat als tekst (`{{schema}}`), voor een antwoordformaat dat te groot
+  is om door de AI te laten afdwingen; de app controleert het antwoord daarna zelf tegen het schema.
 - `periodisering.json` — weektypes (belasting %, km) en cycli van 4, 6 en 8 weken vanaf de eerste competitiewedstrijd.
 - `testen.json` — fysieke testen (VAMEVAL/MAS) met eenheid, grenzen en interval.

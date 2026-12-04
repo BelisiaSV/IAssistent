@@ -15,6 +15,7 @@ export const TEMPLATE_PLACEHOLDERS = {
   meetingUser: ["teamcontext", "opdracht", "soort", "gesprek", "feedback"],
   qualitySystem: ["afspraken", "visie_afspraken", "rol", "instructies", "criteria", "voorbeeld"],
   qualityUser: ["visie", "weekinput", "kern", "voorstel"],
+  outputFormat: ["schema"],
 } as const;
 
 const PLACEHOLDER = /\{\{\s*([a-z_]+)\s*\}\}/g;
