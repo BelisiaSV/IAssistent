@@ -12,7 +12,8 @@ import { requireUser } from "@/lib/auth";
 import { messages } from "@/lib/messages";
 import { createClient } from "@/lib/supabase/server";
 
-import { setAccountPilot, setAccountPlan } from "../plans/actions";
+import { setAccountPlan } from "../plans/actions";
+import { PilotToggles } from "./pilot-toggles";
 
 const m = messages.plans.accounts;
 
@@ -46,37 +47,11 @@ export default async function AdminAccountsPage() {
             }
             actions={
               <>
-                <form
-                  action={setAccountPilot}
-                  className="flex items-center gap-2 text-xs"
-                >
-                  <input type="hidden" name="coachId" value={a.id} />
-                  <label
-                    className="flex items-center gap-1"
-                    title={m.pilotHint}
-                  >
-                    <input
-                      type="checkbox"
-                      name="pilot"
-                      defaultChecked={a.pilot}
-                    />
-                    {m.pilot}
-                  </label>
-                  <label
-                    className="flex items-center gap-1"
-                    title={m.realAiHint}
-                  >
-                    <input
-                      type="checkbox"
-                      name="realAi"
-                      defaultChecked={a.real_ai}
-                    />
-                    {m.realAi}
-                  </label>
-                  <button type="submit" className={rowButton()}>
-                    {m.savePilot}
-                  </button>
-                </form>
+                <PilotToggles
+                  coachId={a.id}
+                  pilot={a.pilot}
+                  realAi={a.real_ai}
+                />
                 <form
                   action={setAccountPlan}
                   className="flex items-center gap-1.5"
