@@ -12,6 +12,8 @@ export type MeetingTurnKind = (typeof MEETING_TURN_KINDS)[number];
 const schema = z.object({
   versie: z.string().min(1),
   uitleg: z.string().optional(),
+  /** Roles whose perspective the overview brings together (shown in the Staff Room); default: the roles of the other turns. */
+  inbreng: z.array(z.string().regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/)).max(16).optional(),
   beurten: z
     .array(
       z.object({
@@ -20,7 +22,7 @@ const schema = z.object({
         uitleg: z.string().optional(),
       }),
     )
-    .min(2)
+    .min(1)
     .max(16),
 });
 

@@ -299,7 +299,9 @@ function flowSteps(meeting: MeetingView | null, plan: string[]): { role: string;
   const turns = meeting.turns.filter((t) => t.version === meeting.version && t.kind !== "overzicht");
   const order = [...new Set(turns.map((t) => t.role))];
   const speaking = meeting.status === "running" ? meeting.turns.find((t) => t.version === meeting.version && t.status !== "ready") : undefined;
-  return (order.length ? order : plan).map((role) => ({
+  // Only the overview (the coordinator brings the roles together): the roles follow its state.
+  if (!order.length) return plan.map((role) => ({ role, state: overviewState(meeting) }));
+  return order.map((role) => ({
     role,
     state: speaking?.role === role ? "active" : turns.some((t) => t.role === role && t.status === "ready") ? "done" : "waiting",
   }));
