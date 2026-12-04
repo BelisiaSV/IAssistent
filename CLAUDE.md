@@ -46,7 +46,8 @@ Video Analist**.
   `output-schema.json` van de rol, `fallbacks: "default"`. Regels die structured outputs niet kent
   (minimum, maximum, lengtes) gaan als hint mee (`transformJSONSchema` van de SDK); is een schema te groot
   ("compiled grammar is too large", bv. de staffkamer met weekplan), dan krijgt de rol het schema als tekst
-  (`_gedeeld/antwoordformaat.md`). `validateOutput` controleert het antwoord altijd tegen het volledige schema.
+  (`_gedeeld/antwoordformaat.md`). `validateOutput` controleert het antwoord altijd tegen het volledige schema; voldoet het niet, dan
+  krijgt de rol één keer de kans om het te herstellen (`_gedeeld/antwoord-herstel.md` met de fouten).
 - **Testmodus (standaard):** zolang `STAFF_AI_PROVIDER=anthropic` en `ANTHROPIC_API_KEY` niet
   gezet zijn, maakt de `exampleProvider` voorstellen uit `staff/<rol>/voorbeelden/` — geen AI,
   geen kosten. Met enkel `ANTHROPIC_API_KEY` gebruiken alleen accounts met `coaches.real_ai`
