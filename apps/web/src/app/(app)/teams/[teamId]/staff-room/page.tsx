@@ -1,4 +1,4 @@
-import { canConverse, meetingTurns } from "@iassistent/staff-engine";
+import { canConverse, meetingContributors } from "@iassistent/staff-engine";
 import { z } from "zod";
 
 import { getStaffProvider } from "@/lib/ai";
@@ -47,7 +47,7 @@ export default async function StaffRoomPage({
       teamId={team.id}
       roles={roles}
       roleNames={Object.fromEntries(staff.roles.map((r) => [r.id, r.meta.naam]))}
-      plan={[...new Set(meetingTurns(staff).filter((t) => t.kind !== "overzicht").map((t) => t.role))]}
+      plan={meetingContributors(staff)}
       history={(meetings ?? []).map((m) => ({ id: m.id, assignment: m.assignment, status: m.status, createdAt: m.created_at }))}
       initialMeeting={selected ? toMeetingView(selected, turns ?? []) : null}
       tasks={taskProposals((proposals ?? []).map(toChatMessage))}

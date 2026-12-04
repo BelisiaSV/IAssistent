@@ -12,7 +12,7 @@ export * from "./meeting";
 export * from "./quality";
 export * from "./providers/types";
 export { exampleProvider } from "./providers/example";
-export { anthropicProvider, DEFAULT_MODEL } from "./providers/anthropic";
+export { anthropicProvider, DEFAULT_MODEL, parseEffort, type Effort } from "./providers/anthropic";
 export * from "./shared/formations";
 export * from "./shared/matchdays";
 export * from "./shared/periodization";

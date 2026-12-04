@@ -15,6 +15,7 @@ import {
   matchDayFor,
   type RoleContext,
   roleExample,
+  meetingContributors,
   meetingTurns,
   MEETING_TASK,
   runCollaboration,
@@ -658,6 +659,13 @@ describe("staff meeting", () => {
       expect(task.examples.some((f) => f.path.endsWith(`/${turn.kind}.json`)), `${turn.role} ${turn.kind}`).toBe(true);
       for (const f of task.examples) expect(validateOutput(task.outputSchema, JSON.parse(f.content)).ok, f.path).toBe(true);
     }
+  });
+
+  it("brings the roles of inbreng together in the overview", () => {
+    const contributors = meetingContributors(staff);
+    expect(contributors.length).toBeGreaterThan(0);
+    for (const id of contributors) expect(staff.roles.some((r) => r.id === id), id).toBe(true);
+    expect(meetingContributors({ ...staff, meeting: { versie: "1", beurten: [{ rol: "tactical-coach", soort: "bijdrage" }, { rol: "coordinator", soort: "overzicht" }] } })).toEqual(["tactical-coach"]);
   });
 
   it("runs a full meeting in test mode and ends with an overview", async () => {
