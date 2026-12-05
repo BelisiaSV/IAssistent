@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { type BankFilters, ZONE_COUNT } from "@/lib/exercise-bank/filters";
+import { type BankFilters, zoneList } from "@/lib/exercise-bank/filters";
 import { messages } from "@/lib/messages";
+
+import { ZoneFilter } from "./zone-filter";
 
 const m = messages.exerciseBank.filters;
 
@@ -38,21 +40,14 @@ export function BankFilterForm({
         <input key={k} type="hidden" name={k} value={v} />
       ))}
       <input name="q" defaultValue={filters.q} placeholder={m.search} aria-label={m.search} className={select} />
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {choice("fase", m.allPhases)}
         {choice("type", m.allTypes)}
         {choice("belasting", m.allLoads)}
         {choice("principe", m.allPrinciples)}
-        <select name="zone" defaultValue={filters.zone} aria-label={m.allZones} className={select}>
-          <option value="">{m.allZones}</option>
-          {Array.from({ length: ZONE_COUNT }, (_, i) => i + 1).map((z) => (
-            <option key={z} value={z}>
-              {m.zone(z)}
-            </option>
-          ))}
-        </select>
         {extra}
       </div>
+      <ZoneFilter initial={zoneList(filters.zone)} />
       <div className="flex items-center gap-3">
         <button className="rounded-md bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">{m.apply}</button>
         {active && (

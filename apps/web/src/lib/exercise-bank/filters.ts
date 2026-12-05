@@ -1,5 +1,5 @@
 import { bankScore, type BankRow, words } from "./staff";
-import { bankZones } from "./zones";
+import { bankZones, ZONE_COUNT } from "./zones";
 
 export { bankZones, ZONE_COUNT } from "./zones";
 
@@ -15,6 +15,15 @@ export interface BankFilters {
 }
 
 export const BANK_FILTER_KEYS = ["q", "fase", "type", "belasting", "principe", "zone"] as const;
+
+/** The chosen zones of the filter ("3,8,11"): valid zone numbers, sorted, without doubles. */
+export function zoneList(value: string): number[] {
+  const zones = value
+    .split(",")
+    .map((v) => Number(v.trim()))
+    .filter((z) => Number.isInteger(z) && z >= 1 && z <= ZONE_COUNT);
+  return [...new Set(zones)].sort((a, b) => a - b);
+}
 
 export function bankFilters(params: Partial<Record<string, string | string[] | undefined>>): BankFilters {
   const value = (key: string) => {
@@ -46,7 +55,7 @@ export function bankFilterOptions(rows: BankRow[]) {
  */
 export function filterBank(rows: BankRow[], f: BankFilters): BankRow[] {
   const wanted = words(f.q);
-  const zone = Number(f.zone);
+  const zones = zoneList(f.zone);
   return rows
     .filter(
       (r) =>
@@ -54,7 +63,7 @@ export function filterBank(rows: BankRow[], f: BankFilters): BankRow[] {
         (!f.type || r.kind === f.type) &&
         (!f.belasting || text(content(r).belasting) === f.belasting) &&
         (!f.principe || r.principles.includes(f.principe)) &&
-        (!f.zone || bankZones(r).includes(zone)),
+        (!zones.length || bankZones(r).some((z) => zones.includes(z))),
     )
     .map((r, index) => {
       if (!wanted.length) return { r, index, score: 1 };
