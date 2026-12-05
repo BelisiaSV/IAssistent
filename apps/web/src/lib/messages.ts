@@ -147,6 +147,7 @@ export const messages = {
         ready: "Ter goedkeuring",
         failed: "Mislukt",
         approved: "Goedgekeurd",
+        no_media: "Zonder beeld",
       } as Record<string, string>,
       errors: {
         load: "De bespreking kon niet geladen worden.",
@@ -306,6 +307,9 @@ export const messages = {
       allPrinciples: "Alle principes",
       allZones: "Alle zones",
       zone: (n: number) => `Zone ${n}`,
+      zonesTitle: "Zones op het veld",
+      zonesHint: "Klik op een of meer zones om enkel oefeningen in die zones te tonen.",
+      zonesChosen: (zones: number[]) => `Oefeningen in zone ${zones.join(", ")}`,
       apply: "Filteren",
       clear: "Filters wissen",
       count: (shown: number, total: number) =>
@@ -365,6 +369,8 @@ export const messages = {
       file: "Export kiezen (.zip of .json)",
       zipMedia: (n: number) =>
         `${n} tekening(en) en video('s) in de zip worden meteen gekoppeld.`,
+      zipMissing: (n: number) =>
+        `${n} oefening(en) hebben een tekening of video in de backup, maar het bestand staat niet in de zip:`,
       zipProgress: (done: number, failed: number, total: number) =>
         done + failed < total
           ? `Tekeningen en video's opladen: ${done + failed} van ${total}…`

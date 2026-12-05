@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { messages } from "@/lib/messages";
-import { mediaKeyOf } from "@/lib/exercise-bank/zip";
+import { mediaKeyOf } from "@/lib/exercise-bank/media";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 
 import { uploadBankMediaFile } from "./upload-media";
@@ -12,9 +12,6 @@ import { uploadBankMediaFile } from "./upload-media";
 const m = messages.exerciseBank.admin;
 
 type Row = { name: string; state: "waiting" | "busy" | "done" | "error"; note: string };
-
-/** The code of a file is its name without extension (as in the exercise database). */
-const keyOf = mediaKeyOf;
 
 /**
  * Uploads drawings and videos of the bank: each file goes straight to storage
@@ -24,15 +21,17 @@ export function MediaUpload({ keys, missing }: { keys: string[]; missing: number
   const router = useRouter();
   const [rows, setRows] = useState<Row[]>([]);
   const [busy, setBusy] = useState(false);
-  const known = new Set(keys);
+  // The code of a file is its name without extension; upper and lower case do not matter.
+  const known = new Map(keys.map((k) => [k.toLowerCase(), k]));
+  const keyOf = (name: string) => known.get(mediaKeyOf(name).trim().toLowerCase());
 
   async function upload(files: FileList | null) {
     if (!files?.length) return;
     const list = Array.from(files);
     const initial: Row[] = list.map((f) => ({
       name: f.name,
-      state: known.has(keyOf(f.name)) ? "waiting" : "error",
-      note: known.has(keyOf(f.name)) ? "" : m.mediaUnknown,
+      state: keyOf(f.name) ? "waiting" : "error",
+      note: keyOf(f.name) ? "" : m.mediaUnknown,
     }));
     setRows(initial);
     setBusy(true);
@@ -42,7 +41,7 @@ export function MediaUpload({ keys, missing }: { keys: string[]; missing: number
     for (const [i, file] of list.entries()) {
       if (initial[i]!.state === "error") continue;
       set(i, { state: "busy", note: m.mediaUploading });
-      const saved = await uploadBankMediaFile(supabase, file);
+      const saved = await uploadBankMediaFile(supabase, file, keyOf(file.name)!);
       set(i, "error" in saved ? { state: "error", note: saved.error } : { state: "done", note: m.mediaDone(saved.linked) });
     }
     setBusy(false);
@@ -64,7 +63,7 @@ export function MediaUpload({ keys, missing }: { keys: string[]; missing: number
         <input
           type="file"
           multiple
-          accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+          accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime,.m4v,.mov"
           className="sr-only"
           disabled={busy}
           onChange={(event) => upload(event.target.files)}

@@ -30,6 +30,9 @@ describe("filterBank", () => {
     expect(filterBank(rows, { ...all, belasting: "Laag" }).map((r) => r.number)).toEqual(["OEF-001"]);
     expect(filterBank(rows, { ...all, principe: "Linies doorbreken" }).map((r) => r.number)).toEqual(["OEF-001", "OEF-003"]);
     expect(filterBank(rows, { ...all, zone: "17" }).map((r) => r.number)).toEqual(["OEF-003"]);
+    // Several zones: an exercise in one of them.
+    expect(filterBank(rows, { ...all, zone: "2,17" }).map((r) => r.number)).toEqual(["OEF-001", "OEF-003"]);
+    expect(filterBank(rows, { ...all, zone: "99,x" }).map((r) => r.number)).toEqual(rows.map((r) => r.number));
   });
 
   it("searches the title and the source", () => {

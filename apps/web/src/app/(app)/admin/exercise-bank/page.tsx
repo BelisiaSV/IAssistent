@@ -25,7 +25,7 @@ import { MediaUpload } from "./media-upload";
 import { StatusButton } from "./status-button";
 
 const m = messages.exerciseBank.admin;
-const FILTERS = ["all", "review", "approved"] as const;
+const FILTERS = ["all", "review", "approved", "no_media"] as const;
 /** Admin only: the exercise bank of the platform (import, check and approve). */
 export default async function AdminExerciseBankPage({
   searchParams,
@@ -47,8 +47,9 @@ export default async function AdminExerciseBankPage({
     )
     .order("number");
   const all = data ?? [];
-  const byStatus =
-    filter === "all" ? all : all.filter((x) => x.status === filter);
+  const inFilter = (x: (typeof all)[number], f: (typeof FILTERS)[number]) =>
+    f === "all" ? true : f === "no_media" ? !x.media_path : x.status === f;
+  const byStatus = all.filter((x) => inFilter(x, filter));
   const shown = filterBank(byStatus, search) as typeof all;
   const keys = [
     ...new Set(all.flatMap((x) => (x.media_key ? [x.media_key] : []))),
@@ -99,7 +100,7 @@ export default async function AdminExerciseBankPage({
                 {m.filters[f]} (
                 {f === "all"
                   ? all.length
-                  : all.filter((x) => x.status === f).length}
+                  : all.filter((x) => inFilter(x, f)).length}
                 )
               </Link>
             ))}
