@@ -8,6 +8,7 @@ import { isPlatformAdmin } from "@/lib/admin";
 import { requireUser } from "@/lib/auth";
 import { recordFromForm } from "@/lib/exercise-bank/form";
 import { BANK_TEXT_MAX, parseBank, parseBankText } from "@/lib/exercise-bank/import";
+import { isMediaKey, mediaStorageName } from "@/lib/exercise-bank/media";
 import { messages } from "@/lib/messages";
 import { createClient } from "@/lib/supabase/server";
 
@@ -82,23 +83,23 @@ const MEDIA_TYPES: Record<string, string> = {
 };
 /** Same limit as the bucket. */
 const MEDIA_MAX_BYTES = 25 * 1024 * 1024;
-const mediaKey = z.string().regex(/^[A-Za-z0-9_-]{1,120}$/);
 
 /**
  * A signed URL to upload a drawing or video of the bank straight from the
- * browser; the file is stored as <code>.<ext> (an existing one is replaced).
+ * browser; the file is stored as <code>.<ext> (an existing one is replaced),
+ * with a safe file name for codes with spaces, dots or accents.
  */
 export async function prepareBankMediaUpload(
   key: string,
   file: { type: string; size: number },
 ): Promise<{ path: string; token: string } | { error: string }> {
   const ext = MEDIA_TYPES[file.type];
-  if (!mediaKey.safeParse(key).success || !ext) return { error: e.mediaType };
+  if (!isMediaKey(key) || !ext) return { error: e.mediaType };
   if (file.size <= 0 || file.size > MEDIA_MAX_BYTES) return { error: e.mediaSize };
   await requireUser();
   const supabase = await createClient();
   if (!(await isPlatformAdmin(supabase))) return { error: e.media };
-  const path = `${key}.${ext}`;
+  const path = `${mediaStorageName(key)}.${ext}`;
   const { data, error } = await supabase.storage.from(BANK_MEDIA_BUCKET).createSignedUploadUrl(path, { upsert: true });
   if (error || !data) {
     console.error("prepareBankMediaUpload failed", error);
@@ -109,7 +110,8 @@ export async function prepareBankMediaUpload(
 
 /** Links an uploaded file to the exercises with that code. */
 export async function saveBankMedia(key: string, path: string): Promise<{ linked?: number; error?: string }> {
-  if (!mediaKey.safeParse(key).success || !path.startsWith(`${key}.`) || !Object.values(MEDIA_TYPES).includes(path.slice(key.length + 1))) {
+  const name = mediaStorageName(key);
+  if (!isMediaKey(key) || !path.startsWith(`${name}.`) || !Object.values(MEDIA_TYPES).includes(path.slice(name.length + 1))) {
     return { error: e.media };
   }
   await requireUser();

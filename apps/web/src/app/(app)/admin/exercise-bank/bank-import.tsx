@@ -22,7 +22,9 @@ const m = messages.exerciseBank.admin;
 export function BankImport({ existing }: { existing: string[] }) {
   const router = useRouter();
   const [text, setText] = useState<string | null>(null);
-  const [media, setMedia] = useState<File[]>([]);
+  const [media, setMedia] = useState<{ key: string; file: File }[]>([]);
+  const [missing, setMissing] = useState<string[]>([]);
+  const [failures, setFailures] = useState<{ name: string; error: string }[]>([]);
   const [preview, setPreview] = useState<BankParseResult | null>(null);
   const [unreadable, setUnreadable] = useState(false);
   const [reading, setReading] = useState(false);
@@ -34,6 +36,7 @@ export function BankImport({ existing }: { existing: string[] }) {
     if (!file) return;
     setResult(null);
     setProgress(null);
+    setFailures([]);
     setReading(true);
     try {
       const fromZip = file.name.toLowerCase().endsWith(".zip") ? await readBankZip(file) : null;
@@ -43,7 +46,9 @@ export function BankImport({ existing }: { existing: string[] }) {
       setPreview(parsed);
       setText(parsed ? content : null);
       // Only the pictures of exercises in the backup, named after their code.
-      setMedia(parsed && fromZip ? bankMediaFiles(parsed.exercises, fromZip.media) : []);
+      const found = parsed && fromZip ? bankMediaFiles(parsed.exercises, fromZip.media) : { files: [], missing: [] };
+      setMedia(found.files);
+      setMissing(fromZip ? found.missing : []);
     } catch {
       setUnreadable(true);
       setPreview(null);
@@ -64,16 +69,21 @@ export function BankImport({ existing }: { existing: string[] }) {
         const state = { done: 0, failed: 0, total: media.length };
         setProgress({ ...state });
         // One at a time: videos are large.
-        for (const file of media) {
-          const saved = await uploadBankMediaFile(supabase, file);
-          if ("error" in saved) state.failed += 1;
-          else state.done += 1;
+        const failed: { name: string; error: string }[] = [];
+        for (const { key, file } of media) {
+          const saved = await uploadBankMediaFile(supabase, file, key);
+          if ("error" in saved) {
+            state.failed += 1;
+            failed.push({ name: file.name, error: saved.error });
+          } else state.done += 1;
           setProgress({ ...state });
         }
+        setFailures(failed);
       }
       setPreview(null);
       setText(null);
       setMedia([]);
+      setMissing([]);
       router.refresh();
     } finally {
       setBusy(false);
@@ -103,6 +113,12 @@ export function BankImport({ existing }: { existing: string[] }) {
           <h2 className="font-semibold">{m.previewTitle}</h2>
           <p className="text-sm">{m.summary(preview.exercises.length, added, preview.exercises.length - added)}</p>
           {media.length > 0 && <p className="text-sm">{m.zipMedia(media.length)}</p>}
+          {missing.length > 0 && (
+            <p className="text-sm text-amber-700">
+              {m.zipMissing(missing.length)} {missing.slice(0, 30).join(", ")}
+              {missing.length > 30 ? " …" : ""}
+            </p>
+          )}
           {preview.uncertain.length > 0 && <p className="text-sm text-amber-700">{m.uncertainNote(preview.uncertain.length)}</p>}
           {preview.issues.length > 0 && (
             <div className="rounded-lg bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200">
@@ -127,6 +143,15 @@ export function BankImport({ existing }: { existing: string[] }) {
         <p className={`text-sm ${progress.failed ? "text-amber-700" : "text-slate-600"}`}>
           {m.zipProgress(progress.done, progress.failed, progress.total)}
         </p>
+      )}
+      {failures.length > 0 && (
+        <ul className="max-h-48 space-y-1 overflow-y-auto text-xs text-red-700">
+          {failures.map((f) => (
+            <li key={f.name}>
+              <span className="font-mono">{f.name}</span>: {f.error}
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );

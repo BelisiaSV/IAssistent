@@ -25,7 +25,7 @@ describe("readBankZip", () => {
 describe("bankMediaFiles", () => {
   const file = (name: string, type = "image/png") => new File([new Uint8Array([1])], name, { type });
 
-  it("finds a picture by its path in the backup and names it after the code", () => {
+  it("finds a picture by its path in the backup and keeps the code", () => {
     const media = [
       { path: "export/media/OEF-002.png", file: file("OEF-002.png") },
       { path: "media/OEF-004.mp4", file: file("OEF-004.mp4", "video/mp4") },
@@ -33,15 +33,35 @@ describe("bankMediaFiles", () => {
       { path: "media/OEF-999.png", file: file("OEF-999.png") },
     ];
     const exercises = [
-      { media_key: "a9d8", media_file: "media/OEF-002.png" },
-      { media_key: "OEF-004", media_file: "media/OEF-004.mp4" },
-      { media_key: "abc", media_file: null },
-      { media_key: null, media_file: null },
+      { number: "OEF-002", media_key: "a9d8", media_file: "media/OEF-002.png" },
+      { number: "OEF-004", media_key: "OEF-004", media_file: "media/OEF-004.mp4" },
+      { number: "OEF-005", media_key: "abc", media_file: null },
+      { number: "OEF-006", media_key: null, media_file: null },
     ];
-    expect(bankMediaFiles(exercises, media).map((f) => [f.name, f.type])).toEqual([
-      ["a9d8.png", "image/png"],
-      ["OEF-004.mp4", "video/mp4"],
-      ["abc.png", "image/png"],
+    const result = bankMediaFiles(exercises, media);
+    expect(result.files.map((f) => [f.key, f.file.name])).toEqual([
+      ["a9d8", "OEF-002.png"],
+      ["OEF-004", "OEF-004.mp4"],
+      ["abc", "abc.png"],
     ]);
+    expect(result.missing).toEqual([]);
+  });
+
+  it("ignores upper and lower case and backslashes, and lists the missing files", () => {
+    const media = [
+      { path: "Media/Rondo 4v2.PNG", file: file("Rondo 4v2.PNG") },
+      { path: "media/oef-010.mp4", file: file("oef-010.mp4", "video/mp4") },
+    ];
+    const exercises = [
+      { number: "OEF-009", media_key: "Rondo 4v2", media_file: "media\\rondo 4v2.png" },
+      { number: "OEF-010", media_key: "OEF-010", media_file: null },
+      { number: "OEF-011", media_key: "OEF-011", media_file: "media/OEF-011.mp4" },
+    ];
+    const result = bankMediaFiles(exercises, media);
+    expect(result.files.map((f) => [f.key, f.file.name])).toEqual([
+      ["Rondo 4v2", "Rondo 4v2.PNG"],
+      ["OEF-010", "oef-010.mp4"],
+    ]);
+    expect(result.missing).toEqual(["OEF-011"]);
   });
 });
