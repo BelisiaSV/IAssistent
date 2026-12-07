@@ -75,7 +75,13 @@ export default async function AdminExerciseBankPage({
                 title={m.mediaTitle}
                 wide
               >
-                <MediaUpload keys={keys} missing={missing} />
+                <MediaUpload
+                  keys={keys}
+                  numbers={Object.fromEntries(
+                    all.flatMap((x) => (x.media_key ? [[x.number, x.media_key]] : [])),
+                  )}
+                  missing={missing}
+                />
               </Modal>
             )}
             <Modal label={m.importButton} primary wide>
@@ -134,7 +140,7 @@ export default async function AdminExerciseBankPage({
                       <span className="font-mono text-xs text-slate-500">
                         {x.number}
                       </span>
-                      <span className="min-w-0 flex-1 font-medium">
+                      <span className="min-w-48 flex-1 font-medium">
                         {x.title}
                       </span>
                       <span className="text-xs text-slate-500">

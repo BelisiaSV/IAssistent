@@ -64,4 +64,12 @@ describe("bankMediaFiles", () => {
     ]);
     expect(result.missing).toEqual(["OEF-011"]);
   });
+
+  it("finds a picture named after the exercise number", () => {
+    const media = [{ path: "media/OEF-039.mp4", file: file("OEF-039.mp4", "video/mp4") }];
+    const exercises = [{ number: "OEF-039", media_key: "f2e9bd1f-0c1a", media_file: null }];
+    const result = bankMediaFiles(exercises, media);
+    expect(result.files.map((f) => [f.key, f.file.name])).toEqual([["f2e9bd1f-0c1a", "OEF-039.mp4"]]);
+    expect(result.missing).toEqual([]);
+  });
 });
