@@ -36,7 +36,8 @@ export async function readBankZip(file: Blob): Promise<{ text: string | null; me
  * The files to upload for the exercises of a backup, each with the code of
  * its picture. A file is found by the path in the backup (`media_bestand`,
  * e.g. media/OEF-007.mp4, also in a deeper folder or with backslashes), else
- * by its name without extension (the path's name or the code). Upper and lower
+ * by its name without extension (the path's name, the code or the exercise
+ * number, e.g. OEF-007.mp4). Upper and lower
  * case do not matter. `missing` lists the exercises with a picture in the
  * backup whose file is not in the zip.
  */
@@ -57,7 +58,8 @@ export function bankMediaFiles(
     const wanted = x.media_file ? clean(x.media_file) : null;
     const found =
       (wanted && (byPath.get(wanted) ?? [...byPath.entries()].find(([p]) => p.endsWith(`/${wanted}`))?.[1] ?? byStem.get(stem(wanted)))) ||
-      byStem.get(x.media_key.toLowerCase());
+      byStem.get(x.media_key.toLowerCase()) ||
+      (x.number ? byStem.get(x.number.toLowerCase()) : undefined);
     if (!found) {
       missing.push(x.number ?? x.media_key);
       continue;

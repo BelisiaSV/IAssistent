@@ -416,9 +416,9 @@ export const messages = {
       version: (n: number) => `versie ${n}`,
       mediaTitle: "Tekeningen en video's",
       mediaIntro: (missing: number, total: number) =>
-        `${total - missing} van de ${total} bestanden staan in de app. Kies de bestanden uit je oefenstofdatabank: de naam van elk bestand is de code van de tekening of video (bv. f2e9bd1f….mp4). Je mag alles tegelijk kiezen; een bestand dat er al staat, wordt vervangen.`,
+        `${total - missing} van de ${total} bestanden staan in de app. Kies de bestanden uit je oefenstofdatabank: de naam van elk bestand is het nummer van de oefening (bv. OEF-007.mp4) of de code van de tekening of video (bv. f2e9bd1f….mp4). Je mag alles tegelijk kiezen; een bestand dat er al staat, wordt vervangen.`,
       mediaChoose: "Bestanden kiezen",
-      mediaUnknown: "geen oefening met deze code",
+      mediaUnknown: "geen oefening met dit nummer of deze code",
       mediaUploading: "bezig…",
       mediaDone: (n: number) => `gekoppeld aan ${n} oefening(en)`,
       mediaSummary: (done: number, failed: number) =>

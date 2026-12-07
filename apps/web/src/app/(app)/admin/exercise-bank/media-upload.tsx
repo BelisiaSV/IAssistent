@@ -17,13 +17,26 @@ type Row = { name: string; state: "waiting" | "busy" | "done" | "error"; note: s
  * Uploads drawings and videos of the bank: each file goes straight to storage
  * (signed upload URL) and is linked to the exercises with that code.
  */
-export function MediaUpload({ keys, missing }: { keys: string[]; missing: number }) {
+export function MediaUpload({
+  keys,
+  numbers,
+  missing,
+}: {
+  keys: string[];
+  /** Exercise number → code of its picture: a file may also be named after the exercise (OEF-007.mp4). */
+  numbers: Record<string, string>;
+  missing: number;
+}) {
   const router = useRouter();
   const [rows, setRows] = useState<Row[]>([]);
   const [busy, setBusy] = useState(false);
   // The code of a file is its name without extension; upper and lower case do not matter.
   const known = new Map(keys.map((k) => [k.toLowerCase(), k]));
-  const keyOf = (name: string) => known.get(mediaKeyOf(name).trim().toLowerCase());
+  const byNumber = new Map(Object.entries(numbers).map(([n, k]) => [n.toLowerCase(), k]));
+  const keyOf = (name: string) => {
+    const stem = mediaKeyOf(name).trim().toLowerCase();
+    return known.get(stem) ?? byNumber.get(stem);
+  };
 
   async function upload(files: FileList | null) {
     if (!files?.length) return;
