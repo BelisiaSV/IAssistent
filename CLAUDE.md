@@ -487,7 +487,7 @@ Regels:
   **Zip-import, zones en filters:** de admin laadt de export op als zip (backup + tekeningen en video's, in elke map;
   `readBankZip` in `lib/exercise-bank/zip.ts`, jszip in de browser) of als .json; na de import worden de bestanden
   meteen opgeladen en gekoppeld op hun code (`uploadBankMediaFile`): een beeld wordt gevonden via `media_bestand`
-  in de backup (bv. `media/OEF-007.mp4`) of via een bestandsnaam gelijk aan de code (`bankMediaFiles`); zonder code
+  in de backup (bv. `media/OEF-007.mp4`) of via een bestandsnaam gelijk aan de code of aan het oefeningnummer (`OEF-007.mp4`; `bankMediaFiles`, ook bij "Tekeningen en video's"); zonder code
   (`diagram`) wordt de bestandsnaam de code. Zoeken gebeurt zonder onderscheid tussen hoofd- en kleine letters (ook
   `\` in paden); een code met spaties, punten of accenten krijgt een veilige bestandsnaam (`mediaStorageName` in
   `lib/exercise-bank/media.ts`). De import toont welke oefeningen geen bestand in de zip hebben en waarom een bestand

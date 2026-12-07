@@ -19,7 +19,6 @@ export const mediaKeyOf = (name: string) => baseName(name).replace(/\.[^.]+$/, "
 
 /** A code may hold any text of up to 120 characters, but no slashes or control characters. */
 export function isMediaKey(key: string): boolean {
-  // eslint-disable-next-line no-control-regex
   return key.length > 0 && key.length <= 120 && !/[\u0000-\u001f/\\]/.test(key);
 }
 
