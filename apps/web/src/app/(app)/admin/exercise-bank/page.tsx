@@ -78,7 +78,9 @@ export default async function AdminExerciseBankPage({
                 <MediaUpload
                   keys={keys}
                   numbers={Object.fromEntries(
-                    all.flatMap((x) => (x.media_key ? [[x.number, x.media_key]] : [])),
+                    all.flatMap((x) =>
+                      x.media_key ? [[x.number, x.media_key]] : [],
+                    ),
                   )}
                   missing={missing}
                 />
@@ -136,43 +138,47 @@ export default async function AdminExerciseBankPage({
               return (
                 <li key={x.id}>
                   <details>
-                    <summary className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-sm">
-                      <span className="font-mono text-xs text-slate-500">
-                        {x.number}
-                      </span>
-                      <span className="min-w-48 flex-1 font-medium">
-                        {x.title}
-                      </span>
-                      <span className="text-xs text-slate-500">
-                        {[x.kind, x.phase].filter(Boolean).join(" · ")}
-                        {x.media_kind &&
-                          ` · ${m.media[x.media_kind]}${x.media_path ? "" : ` (${m.mediaMissing})`}`}
-                      </span>
-                      {hasOpenQuestion(content) && (
-                        <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
-                          {m.uncertain}
+                    <summary className="flex cursor-pointer flex-col gap-2 px-3 py-2 text-sm sm:flex-row sm:items-center sm:gap-4">
+                      <div className="flex min-w-0 flex-1 items-baseline gap-3">
+                        <span className="shrink-0 font-mono text-xs text-slate-500">
+                          {x.number}
                         </span>
-                      )}
-                      <span
-                        className={`rounded px-2 py-0.5 text-xs font-medium ${status === "approved" ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-700"}`}
-                      >
-                        {m.status[status]}
-                      </span>
-                      {x.source_content !== null &&
-                        (x.title !== x.source_title ||
-                          JSON.stringify(x.content) !==
-                            JSON.stringify(x.source_content)) && (
-                          <span className="rounded bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800">
-                            {m.edited}
+                        <div className="min-w-0">
+                          <p className="font-medium">{x.title}</p>
+                          <p className="text-xs text-slate-500">
+                            {[x.kind, x.phase].filter(Boolean).join(" · ")}
+                            {x.media_kind &&
+                              ` · ${m.media[x.media_kind]}${x.media_path ? "" : ` (${m.mediaMissing})`}`}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 flex-wrap items-center gap-2 whitespace-nowrap sm:flex-nowrap">
+                        {hasOpenQuestion(content) && (
+                          <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+                            {m.uncertain}
                           </span>
                         )}
-                      <Link
-                        href={`/admin/exercise-bank/${x.number}/edit`}
-                        className="rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-100"
-                      >
-                        {m.edit}
-                      </Link>
-                      <StatusButton id={x.id} status={status} />
+                        <span
+                          className={`rounded px-2 py-0.5 text-xs font-medium ${status === "approved" ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-700"}`}
+                        >
+                          {m.status[status]}
+                        </span>
+                        {x.source_content !== null &&
+                          (x.title !== x.source_title ||
+                            JSON.stringify(x.content) !==
+                              JSON.stringify(x.source_content)) && (
+                            <span className="rounded bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800">
+                              {m.edited}
+                            </span>
+                          )}
+                        <Link
+                          href={`/admin/exercise-bank/${x.number}/edit`}
+                          className="rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-100"
+                        >
+                          {m.edit}
+                        </Link>
+                        <StatusButton id={x.id} status={status} />
+                      </div>
                     </summary>
                     <div className="space-y-3 border-t border-slate-200 px-4 py-3">
                       {x.media_path && (
